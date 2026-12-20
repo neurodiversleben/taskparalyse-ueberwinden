@@ -20,6 +20,24 @@
 .typ .bonus{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
 .erschoepft{margin-top:18px;border:3px solid var(--limette);border-radius:22px;padding:22px 24px}
 .erschoepft strong{display:block;margin-bottom:6px}
+.chk{margin-top:28px;background:var(--weiss);border:2px solid var(--linie);border-radius:22px;padding:26px 24px}
+.chk-k{font-size:13px;font-weight:600;color:var(--lila);margin:0 0 6px}
+.chk h3{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.1;margin:0 0 16px;text-transform:uppercase}
+.chk-intro{margin:0 0 18px}
+.chk-bar{display:flex;gap:6px;margin:0 0 14px}.chk-bar i{width:28px;height:6px;border-radius:3px;background:var(--linie)}.chk-bar i.on{background:var(--lila)}
+.chk-opts{display:grid;gap:10px}
+.chk-opt{text-align:left;font:inherit;color:#2E2E2E;background:var(--grund);border:2px solid var(--linie);border-radius:16px;padding:14px 16px;min-height:52px;line-height:1.4;cursor:pointer}
+.chk-opt:hover{border-color:var(--lila)}.chk-opt:focus-visible,.chk-back:focus-visible{outline:3px solid var(--lila);outline-offset:2px}
+.chk-back{background:none;border:0;font:inherit;font-size:14px;color:var(--text-3,#737373);padding:10px 0;min-height:44px;cursor:pointer}
+.chk-res{border-radius:18px;padding:20px;margin:0 0 16px;color:#2E2E2E}
+.chk-res h3{display:inline-block;background:rgba(255,255,255,.55);border-radius:10px;padding:8px 14px 4px;transform:rotate(-1.5deg);margin-bottom:12px}
+.chk-res p{margin:0 0 10px}.chk-res ol{margin:8px 0 0;padding-left:1.3em}.chk-res li{margin-bottom:6px}
+.chk-note{background:var(--lila-hell);border-radius:14px;padding:14px 16px;margin:0 0 14px;font-size:15px}
+.chk-cta{background:var(--limette-hell);border-radius:16px;padding:18px;margin:0 0 6px}
+.chk-cta p{margin:0 0 12px}
+.chk-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (max-width:600px){.chk{padding:20px 16px;border-radius:18px;margin-top:18px}.chk h3{font-size:23px}.chk-res{padding:16px}}
+@media (prefers-reduced-motion:reduce){.chk *{transition:none!important}}
 @media (max-width:600px){.typen{gap:12px;margin-top:18px}.typ{padding:20px 18px 18px;border-radius:18px;font-size:15px}.typ h3{font-size:23px;margin-bottom:10px}.erschoepft{padding:18px;font-size:15px}}
 </style>
 <meta property="og:title" content="Taskparalyse überwinden: Guide + Workbook">
@@ -94,6 +112,12 @@
     <div class="typ typ-muss"><span class="bonus">Bonus für PDA</span><h3>MUSS-ALLERGIE</h3><p class="frage">„Ja, aber weil ich MUSS, geht gar nix.“</p><p>Sobald etwas zur Forderung wird, macht dein System dicht. Auch bei Dingen, die du eigentlich willst. Hier hilft: dir die Wahl zurückholen.</p></div>
   </div>
   <div class="erschoepft"><strong>Und wenn du einfach nur erschöpft bist?</strong>Auch das unterscheidet der Guide. Bei Erschöpfung ist Ruhe die Strategie. Und oft kommt beides zusammen.</div>
+  <div class="chk" id="check" aria-live="polite">
+    <p class="chk-k">Der 1-Minuten-Check</p>
+    <h3>Nicht sicher, wo's gerade hakt?</h3>
+    <p class="chk-intro">Klick dich durch zwei, drei Fragen. Am Ende weißt du, welcher Typ gerade klemmt, und hast einen Schritt für die nächsten fünf Minuten.</p>
+    <button type="button" class="btn btn-lila" id="chk-start">Check starten</button>
+  </div>
 </section>
 
 <section class="wrap lp-block">
@@ -269,6 +293,51 @@
   document.querySelectorAll('[data-checkout]').forEach(function (a) {
     a.addEventListener('click', function () { if (typeof window.fbq === 'function') { fbq('track', 'InitiateCheckout', { content_name: 'Taskparalyse-Guide' }); } });
   });
+</script>
+<script>
+{
+const box=document.getElementById('check');
+const BUY='https://copecart.com/products/aa9ca4bf/checkout';
+const N={
+q1:{s:1,q:"Denk kurz an die Aufgabe. Was passiert als Erstes?",a:[["Mein Kopf plant sofort alles durch. Jeder Schritt, jede Abzweigung, Plan B inklusive.","qKopf"],["Nix. Da ist einfach kein Saft.","qTank"],["Mein Bauch zieht sich zusammen. Ich will weg davon.","qAlarm"],["Ich weiß, ich müsste. Und genau deswegen geht's nicht.","qMuss"],["Alles gleichzeitig. Keine Ahnung.","qMix"]]},
+qMix:{s:2,q:"Okay, Durcheinander. Hör kurz in deinen Körper. Was ist am lautesten?",a:[["Schwere. Müdigkeit. Sofa-Gravitation.","qTank"],["Unruhe, Herzklopfen, Enge in der Brust.","qAlarm"],["Rauschen im Kopf, wie 30 offene Browser-Tabs.","qKopf"],["Trotz. Ein inneres Nein mit verschränkten Armen.","qMuss"]]},
+qKopf:{s:2,q:"Weißt du, was der allererste, winzig kleine Schritt wäre?",a:[["Nein. Es gibt zu viele mögliche Anfänge.","rKopf"],["Ja, eigentlich schon. Ich komm trotzdem nicht hin.","qHalt"]]},
+qHalt:{s:3,q:"Was hält dich dann zurück?",a:[["Mir fehlt die Energie dafür.","qTank"],["Die Angst, dass es schiefgeht oder jemand was sagt.","qAlarm"],["Das Gefühl, dass ich es muss.","rMuss"]]},
+qTank:{s:2,q:"Wann hast du zuletzt was gegessen, getrunken oder kurz gelegen?",a:[["Puh. Länger her.","rTank","koerper"],["Passt eigentlich. Trotzdem leer.","qTank2"]]},
+qTank2:{s:3,q:"Stell dir vor, die Aufgabe wär plötzlich spannend, dringend oder neu. Ginge es dann?",a:[["Ja, dann wär ich sofort dabei.","rTank"],["Nein. Gerade geht gar nix, auch Schönes nicht.","rLeer"]]},
+qAlarm:{s:2,q:"Was flüstert die innere Kritikerin dazu?",a:[["Das wird eh nicht gut genug.","rAlarm","perfekt"],["Jemand wird enttäuscht oder sauer sein.","rAlarm","andere"],["Das liegt schon so lang da, jetzt ist es peinlich.","rAlarm","scham"]]},
+qMuss:{s:2,q:"Würdest du's machen, wenn's niemand von dir erwartet? Auch du selbst nicht?",a:[["Ja. Wahrscheinlich sogar gern.","rMuss"],["Nein, auch dann nicht.","qHalt2"]]},
+qHalt2:{s:3,q:"Was ist es dann am ehesten?",a:[["Zu viele Teile, ich seh den Anfang nicht.","rKopf"],["Kein Saft im Tank.","qTank"],["Angst vor dem Ergebnis.","qAlarm"]]},
+rKopf:{t:"KOPF VOLL",c:"#C7B6FF",d:"Dein Kopf hat die Aufgabe schon fünfmal erledigt. In drei Varianten. Mit Notfallplan. Fürs echte Anfangen ist kein Platz mehr frei.",n:["Timer auf 2 Minuten und alles aufschreiben, was dir zur Aufgabe einfällt. Stichworte, Chaos, egal.","Einen Punkt einkreisen. Irgendeinen. Den besten zu suchen wär wieder Planen.","Nur diesen einen Punkt machen. Danach darfst du aufhören."]},
+rTank:{t:"TANK LEER",c:"#FFC79E",d:"Der Motor wär bereit, nur der Tank ist leer. Mit Willenskraft nachtanken ist ungefähr so effektiv, wie einem Handy gut zuzureden, damit es lädt.",n:["Such dir eine Treibstoff-Sorte aus: Interesse, Dringlichkeit, Herausforderung, Bedeutung oder Neuheit.","Häng sie an die Aufgabe. Timer auf 10 Minuten als Wettrennen. Lieblingspodcast dazu. Oder ein neuer Ort.","Fang mit dem Teil an, der am meisten Treibstoff hat. Die Reihenfolge darf unlogisch sein."]},
+rLeer:{t:"EINFACH ERSCHÖPFT",c:"#EFF7CC",d:"Wenn gar nix geht, auch das, was dir sonst Freude macht, braucht dein System zuerst Erholung. Starthilfe kommt danach. Hier ist Ruhe die Strategie.",n:["Schreib auf, was heute wirklich passieren muss. Meistens ist es weniger, als die Liste behauptet.","Alles andere kommt auf einen Zettel für später. Es läuft dir nicht davon.","Gönn dir etwas, das nichts leisten muss: liegen, Wasser, Decke, Hund streicheln."],z:"Wenn sich dieser Zustand über Wochen zieht, sprich mit deiner Ärztin oder Therapeutin darüber. Das gehört ernst genommen."},
+rAlarm:{t:"ALARM AN",c:"#FFA9BC",d:"Dein innerer Rauchmelder hält die Aufgabe für einen Säbelzahntiger. Sie ist eine E-Mail. Solange der Alarm schrillt, heißt Flucht: Handy, Kühlschrank, Kasten ausräumen.",n:["Ein paar Mal länger aus- als einatmen.","Eine absichtlich schlechte Version machen. Mit Tippfehlern, halben Sätzen, Platzhaltern. Die sieht niemand.","Laut sagen: Das ist nur der Entwurf. Verbessern kannst du später."]},
+rMuss:{t:"MUSS-ALLERGIE",c:"#9FE3D2",d:"Sobald etwas zur Pflicht wird, geht drinnen eine Schranke runter. Auch bei Dingen, die du eigentlich willst. Dein Gehirn verteidigt seine Autonomie, notfalls auch gegen dich selbst.",n:["Das Muss umformulieren: Mal schauen, wie weit ich komme.","Dir zwei echte Optionen geben. Jetzt oder in 20 Minuten. Variante A oder B. Schreibtisch oder Boden.","Es als Experiment machen, in deinem Tempo. Abbrechen ist erlaubt."]}
+};
+const NOTES={koerper:"Zuerst Körper: ein Glas Wasser und ein Snack. Das zählt schon als erster Schritt.",perfekt:"Deine Kritikerin misst mit der Messlatte für Endprodukte. Ein Anfang muss die nicht erfüllen.",andere:"Die Reaktion der anderen kannst du jetzt nicht steuern. Den Entwurf schon.",scham:"Je länger etwas liegt, desto größer wird es im Kopf. Eine kurze Nachricht wie: Sorry, hat gedauert, hier ist es. Mehr braucht es meistens nicht."};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let h=[],note=null;
+const intro=box.innerHTML;
+function draw(){
+ const id=h[h.length-1];
+ if(!id){box.innerHTML=intro;bind();return}
+ const n=N[id],bk='<button type="button" class="chk-back" id="chk-back">← zurück</button>';
+ if(n.q){
+  box.innerHTML=`<div class="chk-bar" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n.s?'on':''}"></i>`).join('')}</div><p class="chk-k">Frage ${n.s}</p><h3>${esc(n.q)}</h3><div class="chk-opts">${n.a.map((a,i)=>`<button type="button" class="chk-opt" data-i="${i}">${esc(a[0])}</button>`).join('')}</div>${bk}`;
+  box.querySelectorAll('.chk-opt').forEach(b=>b.onclick=()=>{const a=n.a[+b.dataset.i];if(a[2])note=a[2];else if(N[a[1]].t)note=null;h.push(a[1]);draw()});
+ }else{
+  if(typeof window.fbq==='function')fbq('trackCustom','TaskparalyseCheck',{typ:n.t});
+  const nt=note&&NOTES[note]?`<div class="chk-note">${esc(NOTES[note])}</div>`:'';
+  box.innerHTML=`<p class="chk-k">Dein Typ gerade</p><div class="chk-res" style="background:${n.c}"><h3>${esc(n.t)}</h3><p>${esc(n.d)}</p><p><strong>Die nächsten 5 Minuten:</strong></p><ol>${n.n.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>${nt}${n.z?`<div class="chk-note">${esc(n.z)}</div>`:''}<div class="chk-cta"><p><strong>Das war die Schnellhilfe.</strong> Im Guide findest du deinen Typ ausführlich, 12 Wege raus und die Notfallkarte für genau solche Momente.</p><div class="chk-row"><a class="btn btn-lila" href="${BUY}" target="_blank" rel="noopener" data-checkout>Guide holen, 24 €</a></div></div><div class="chk-row">${bk}<button type="button" class="chk-back" id="chk-again">Nochmal von vorn</button></div>`;
+  const buy=box.querySelector('[data-checkout]');buy.addEventListener('click',()=>{if(typeof window.fbq==='function')fbq('track','InitiateCheckout',{content_name:'Taskparalyse-Guide'})});
+  document.getElementById('chk-again').onclick=()=>{h=['q1'];note=null;draw()};
+ }
+ const b=document.getElementById('chk-back');if(b)b.onclick=()=>{h.pop();draw()};
+ if(box.getBoundingClientRect().top<0)box.scrollIntoView({block:'start'});
+}
+function bind(){document.getElementById('chk-start').onclick=()=>{h=['q1'];note=null;draw()}}
+bind();
+}
 </script>
 </body>
 </html>
